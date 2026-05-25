@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MAAN COLLECTION — Future of Fashion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  /* ========== ROOT TOKENS ========== */
+  :root {
+    --black: #030308;
+    --void: #07070f;
+    --purple: #7b2fff;
+    --cyan: #00f5ff;
+    --pink: #ff2d78;
+    --chrome: #c8d8e8;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --glow-purple: 0 0 40px rgba(123,47,255,0.5);
+    --glow-cyan: 0 0 40px rgba(0,245,255,0.4);
+    --glow-pink: 0 0 40px rgba(255,45,120,0.4);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-tech: 'Orbitron', monospace;
+    --font-body: 'Space Grotesk', sans-serif;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--black);
+    color: var(--chrome);
+    font-family: var(--font-body);
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ========== CUSTOM CURSOR ========== */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+    box-shadow: var(--glow-cyan);
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ========== NOISE OVERLAY ========== */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.6;
+  }
+
+  /* ========== SCROLLBAR ========== */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+
+  /* ========== NAVBAR ========== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(3,3,8,0.7);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.3s;
+  }
+  nav.scrolled { padding: 0.8rem 3rem; background: rgba(3,3,8,0.95); }
+
+  .nav-logo {
+    font-family: var(--font-tech);
+    font-size: 1.1rem; font-weight: 900;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-tech);
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(200,216,232,0.6); text-decoration: none;
+    position: relative; transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--cyan); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-actions { display: flex; align-items: center; gap: 1.5rem; }
+
+  .cart-btn {
+    position: relative;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--chrome); padding: 0.6rem 1.4rem;
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.15em;
+    cursor: none; border-radius: 2px;
+    transition: all 0.3s; text-transform: uppercase;
+    backdrop-filter: blur(10px);
+  }
+  .cart-btn:hover {
+    background: rgba(0,245,255,0.1); border-color: var(--cyan);
+    color: var(--cyan); box-shadow: var(--glow-cyan);
+  }
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--pink); font-size: 0.6rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-body); color: white;
+    box-shadow: var(--glow-pink);
+  }
+
+  /* ========== HERO ========== */
+  #hero {
+    position: relative; width: 100vw; height: 100vh;
+    display: flex; align-items: center; overflow: hidden;
+  }
+
+  #hero-canvas {
+    position: absolute; inset: 0; z-index: 0;
+  }
+
+  .hero-content {
+    position: relative; z-index: 10;
+    padding: 0 6rem;
+    max-width: 900px;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-tech);
+    font-size: 0.7rem; letter-spacing: 0.4em;
+    color: var(--cyan); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 12vw, 12rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: white;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-title span {
+    display: block;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--cyan) 50%, var(--pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradientShift 4s ease infinite;
+  }
+
+  .hero-sub {
+    font-family: var(--font-body);
+    font-size: 1.05rem; line-height: 1.7;
+    color: rgba(200,216,232,0.6);
+    max-width: 480px; margin-top: 2rem;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; margin-top: 3rem;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn-primary {
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    color: white; border: none; cursor: none;
+    font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border-radius: 2px;
+    position: relative; overflow: hidden; transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(123,47,255,0.4);
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,245,255,0.3); }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost {
+    padding: 1rem 2.5rem;
+    background: transparent; color: var(--chrome);
+    border: 1px solid var(--glass-border); cursor: none;
+    font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border-radius: 2px;
+    transition: all 0.3s; backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover {
+    border-color: var(--purple); color: var(--purple);
+    box-shadow: var(--glow-purple);
+  }
+
+  .hero-scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+    font-family: var(--font-tech); font-size: 0.6rem; letter-spacing: 0.3em;
+    color: rgba(200,216,232,0.4);
+    animation: float 3s ease-in-out infinite;
+    z-index: 10;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, transparent, var(--cyan));
+  }
+
+  /* ========== SECTION SHARED ========== */
+  section { padding: 8rem 6rem; position: relative; z-index: 2; }
+  .section-tag {
+    font-family: var(--font-tech); font-size: 0.65rem;
+    letter-spacing: 0.35em; color: var(--purple); text-transform: uppercase;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--purple); }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 1; letter-spacing: 0.02em; color: white;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ========== MARQUEE ========== */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 1.2rem 0; margin: 2rem 0;
+    background: rgba(123,47,255,0.03);
+  }
+  .marquee-track {
+    display: flex; gap: 4rem; width: max-content;
+    animation: marquee 20s linear infinite;
+    font-family: var(--font-tech); font-size: 0.65rem;
+    letter-spacing: 0.3em; color: rgba(200,216,232,0.25);
+    text-transform: uppercase;
+  }
+  .marquee-track span { color: var(--purple); }
+
+  /* ========== PRODUCTS GRID ========== */
+  #products { background: var(--void); }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5px;
+    margin-top: 4rem;
+  }
+
+  .product-card {
+    position: relative; overflow: hidden;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    aspect-ratio: 3/4;
+    cursor: none; transition: all 0.4s;
+    group: true;
+  }
+  .product-card:hover { border-color: rgba(123,47,255,0.4); transform: translateY(-4px); }
+  .product-card:hover .product-overlay { opacity: 1; }
+  .product-card:hover .product-3d-icon { transform: scale(1.1) rotateY(15deg); }
+
+  .product-3d-canvas {
+    width: 100%; height: 70%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  .product-3d-icon {
+    font-size: 6rem; filter: drop-shadow(0 0 30px rgba(123,47,255,0.6));
+    transition: transform 0.4s ease; user-select: none;
+    animation: float 4s ease-in-out infinite;
+  }
+  .product-card:nth-child(2) .product-3d-icon { animation-delay: -1s; }
+  .product-card:nth-child(3) .product-3d-icon { animation-delay: -2s; }
+  .product-card:nth-child(4) .product-3d-icon { animation-delay: -0.5s; }
+
+  .product-glow {
+    position: absolute; width: 120px; height: 120px;
+    border-radius: 50%; filter: blur(50px); opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .product-info {
+    padding: 1.5rem;
+    border-top: 1px solid var(--glass-border);
+    background: linear-gradient(to bottom, transparent, rgba(3,3,8,0.9));
+  }
+
+  .product-category {
+    font-family: var(--font-tech); font-size: 0.55rem;
+    letter-spacing: 0.3em; color: var(--cyan); text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .product-name {
+    font-family: var(--font-display); font-size: 1.6rem;
+    color: white; letter-spacing: 0.05em; margin-bottom: 0.8rem;
+  }
+  .product-footer { display: flex; justify-content: space-between; align-items: center; }
+  .product-price {
+    font-family: var(--font-tech); font-size: 1rem; font-weight: 700;
+    color: var(--purple);
+  }
+  .product-price .currency { font-size: 0.65rem; color: rgba(200,216,232,0.5); margin-right: 2px; }
+
+  .add-to-cart {
+    background: transparent; border: 1px solid var(--purple);
+    color: var(--purple); padding: 0.5rem 1rem;
+    font-family: var(--font-tech); font-size: 0.6rem; letter-spacing: 0.15em;
+    cursor: none; border-radius: 2px; transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .add-to-cart:hover {
+    background: var(--purple); color: white;
+    box-shadow: var(--glow-purple);
+  }
+  .add-to-cart.added {
+    background: var(--cyan); border-color: var(--cyan); color: var(--black);
+  }
+
+  .product-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(123,47,255,0.05), rgba(0,245,255,0.05));
+    opacity: 0; transition: opacity 0.4s; pointer-events: none;
+  }
+
+  /* Badge */
+  .badge {
+    position: absolute; top: 1rem; right: 1rem;
+    padding: 0.3rem 0.8rem;
+    font-family: var(--font-tech); font-size: 0.55rem; letter-spacing: 0.2em;
+    border-radius: 2px; text-transform: uppercase; z-index: 5;
+  }
+  .badge-new { background: var(--purple); color: white; box-shadow: var(--glow-purple); }
+  .badge-hot { background: var(--pink); color: white; box-shadow: var(--glow-pink); }
+  .badge-limited { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); }
+
+  /* ========== FEATURES STRIP ========== */
+  #features {
+    padding: 4rem 6rem;
+    background: linear-gradient(135deg, rgba(123,47,255,0.05) 0%, rgba(0,245,255,0.03) 100%);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+  }
+  .feature-item { display: flex; flex-direction: column; gap: 1rem; }
+  .feature-icon {
+    font-size: 1.5rem; width: 50px; height: 50px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 4px;
+  }
+  .feature-title {
+    font-family: var(--font-tech); font-size: 0.75rem; letter-spacing: 0.1em;
+    color: white; text-transform: uppercase;
+  }
+  .feature-desc {
+    font-size: 0.85rem; color: rgba(200,216,232,0.5); line-height: 1.6;
+  }
+
+  /* ========== CART DRAWER ========== */
+  #cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px); z-index: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  #cart-overlay.open { opacity: 1; pointer-events: all; }
+
+  #cart-drawer {
+    position: fixed; top: 0; right: 0; width: 440px; height: 100vh;
+    background: rgba(7,7,15,0.98);
+    border-left: 1px solid var(--glass-border);
+    backdrop-filter: blur(30px); z-index: 501;
+    transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    display: flex; flex-direction: column;
+    padding: 2rem;
+  }
+  #cart-drawer.open { transform: translateX(0); }
+
+  .cart-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .cart-title {
+    font-family: var(--font-tech); font-size: 0.8rem;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--chrome);
+  }
+  .cart-close {
+    background: none; border: 1px solid var(--glass-border);
+    color: var(--chrome); width: 36px; height: 36px;
+    cursor: none; font-size: 1rem; border-radius: 2px;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .cart-close:hover { border-color: var(--pink); color: var(--pink); }
+
+  .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .cart-items::-webkit-scrollbar { width: 2px; }
+  .cart-items::-webkit-scrollbar-thumb { background: var(--purple); }
+
+  .cart-item {
+    display: flex; gap: 1rem; align-items: center;
+    padding: 1rem; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 4px;
+    position: relative;
+  }
+  .cart-item-icon { font-size: 2rem; width: 60px; text-align: center; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name {
+    font-family: var(--font-display); font-size: 1.1rem; color: white;
+    margin-bottom: 0.3rem;
+  }
+  .cart-item-price {
+    font-family: var(--font-tech); font-size: 0.75rem; color: var(--purple);
+  }
+  .cart-item-remove {
+    background: none; border: none; color: rgba(200,216,232,0.3);
+    cursor: none; font-size: 0.9rem; transition: color 0.2s;
+  }
+  .cart-item-remove:hover { color: var(--pink); }
+
+  .cart-empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem; opacity: 0.4;
+    font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--chrome);
+  }
+  .cart-empty-icon { font-size: 3rem; }
+
+  .cart-footer { padding-top: 1.5rem; border-top: 1px solid var(--glass-border); }
+  .cart-total-row {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-tech); font-size: 0.8rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .cart-total-price { color: var(--cyan); font-weight: 700; }
+
+  .checkout-btn {
+    width: 100%; padding: 1.1rem;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    color: white; border: none; cursor: none;
+    font-family: var(--font-tech); font-size: 0.75rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border-radius: 2px;
+    position: relative; overflow: hidden; transition: all 0.3s;
+  }
+  .checkout-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(0,245,255,0.2); }
+
+  /* ========== CHECKOUT MODAL ========== */
+  #checkout-modal {
+    position: fixed; inset: 0; z-index: 600;
+    background: rgba(0,0,0,0.9); backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  #checkout-modal.open { opacity: 1; pointer-events: all; }
+
+  .modal-box {
+    background: var(--void);
+    border: 1px solid var(--glass-border);
+    width: 560px; max-height: 90vh; overflow-y: auto;
+    border-radius: 4px; padding: 2.5rem;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(123,47,255,0.2);
+  }
+  .modal-header { margin-bottom: 2rem; }
+  .modal-title {
+    font-family: var(--font-display); font-size: 2.5rem; color: white; margin-bottom: 0.5rem;
+  }
+  .modal-sub {
+    font-family: var(--font-tech); font-size: 0.6rem;
+    letter-spacing: 0.3em; color: var(--cyan); text-transform: uppercase;
+  }
+
+  .form-section { margin-bottom: 2rem; }
+  .form-section-title {
+    font-family: var(--font-tech); font-size: 0.65rem;
+    letter-spacing: 0.25em; color: var(--purple); text-transform: uppercase;
+    margin-bottom: 1.2rem; padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(123,47,255,0.2);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-group.full { grid-column: 1/-1; }
+
+  label {
+    font-family: var(--font-tech); font-size: 0.6rem;
+    letter-spacing: 0.2em; color: rgba(200,216,232,0.5); text-transform: uppercase;
+  }
+  input, select, textarea {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--chrome); padding: 0.8rem 1rem;
+    font-family: var(--font-body); font-size: 0.9rem;
+    border-radius: 2px; outline: none; transition: all 0.3s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--purple); box-shadow: 0 0 20px rgba(123,47,255,0.15);
+  }
+  select option { background: var(--void); }
+
+  .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .payment-option {
+    padding: 1rem; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 4px;
+    cursor: none; transition: all 0.3s; display: flex;
+    align-items: center; gap: 0.8rem;
+  }
+  .payment-option.active { border-color: var(--cyan); background: rgba(0,245,255,0.05); }
+  .payment-option input[type="radio"] { accent-color: var(--cyan); }
+  .payment-option-label {
+    font-family: var(--font-body); font-size: 0.85rem; color: var(--chrome);
+    cursor: none;
+  }
+  .payment-option-icon { font-size: 1.2rem; }
+
+  .form-submit {
+    width: 100%; padding: 1.1rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white; border: none; cursor: none;
+    font-family: var(--font-tech); font-size: 0.75rem;
+    letter-spacing: 0.2em; text-transform: uppercase; border-radius: 2px;
+    transition: all 0.3s; margin-top: 1rem;
+  }
+  .form-submit:hover { transform: translateY(-1px); box-shadow: var(--glow-pink); }
+
+  .modal-close-btn {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--chrome); width: 36px; height: 36px;
+    cursor: none; border-radius: 2px; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ========== SUCCESS STATE ========== */
+  .order-success {
+    text-align: center; padding: 3rem 2rem; display: none;
+    flex-direction: column; align-items: center; gap: 1.5rem;
+  }
+  .order-success.show { display: flex; }
+  .success-icon { font-size: 4rem; animation: pulse 1s ease; }
+  .success-title { font-family: var(--font-display); font-size: 3rem; color: var(--cyan); }
+  .success-code {
+    font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.3em;
+    color: var(--purple); border: 1px solid rgba(123,47,255,0.3);
+    padding: 0.5rem 1.5rem; border-radius: 2px;
+  }
+
+  /* ========== ADMIN PANEL ========== */
+  #admin-panel {
+    position: fixed; inset: 0; z-index: 700;
+    background: var(--black);
+    transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+    overflow-y: auto;
+  }
+  #admin-panel.open { transform: translateX(0); }
+
+  .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  .admin-sidebar {
+    background: var(--void);
+    border-right: 1px solid var(--glass-border);
+    padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; gap: 2rem;
+  }
+  .admin-logo {
+    font-family: var(--font-tech); font-size: 0.8rem;
+    letter-spacing: 0.2em; color: var(--cyan); text-transform: uppercase;
+  }
+  .admin-logo span { display: block; font-size: 0.6rem; color: rgba(200,216,232,0.4); margin-top: 0.3rem; }
+
+  .admin-nav { display: flex; flex-direction: column; gap: 0.3rem; }
+  .admin-nav-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.8rem 1rem; border-radius: 4px;
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: rgba(200,216,232,0.5);
+    cursor: none; transition: all 0.2s; border: 1px solid transparent;
+  }
+  .admin-nav-item:hover, .admin-nav-item.active {
+    background: rgba(123,47,255,0.1); border-color: rgba(123,47,255,0.2);
+    color: var(--purple);
+  }
+
+  .admin-main { padding: 2.5rem; }
+  .admin-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .admin-page-title {
+    font-family: var(--font-display); font-size: 2.5rem; color: white;
+  }
+
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+  .stat-card {
+    padding: 1.5rem; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 4px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat-card:nth-child(1)::before { background: var(--purple); }
+  .stat-card:nth-child(2)::before { background: var(--cyan); }
+  .stat-card:nth-child(3)::before { background: var(--pink); }
+  .stat-card:nth-child(4)::before { background: #ffbe0b; }
+
+  .stat-value {
+    font-family: var(--font-tech); font-size: 2rem; font-weight: 700;
+    color: white; margin-bottom: 0.4rem;
+  }
+  .stat-label {
+    font-family: var(--font-tech); font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(200,216,232,0.4);
+  }
+
+  .admin-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--font-body); font-size: 0.85rem;
+  }
+  .admin-table th {
+    text-align: left; padding: 0.8rem 1rem;
+    font-family: var(--font-tech); font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(200,216,232,0.4);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .admin-table td {
+    padding: 1rem; color: var(--chrome);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .admin-table tr:hover td { background: var(--glass); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.25rem 0.7rem; border-radius: 20px;
+    font-family: var(--font-tech); font-size: 0.55rem; letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .status-pending { background: rgba(255,190,11,0.1); color: #ffbe0b; border: 1px solid rgba(255,190,11,0.2); }
+  .status-pending::before { background: #ffbe0b; }
+  .status-delivered { background: rgba(0,245,255,0.1); color: var(--cyan); border: 1px solid rgba(0,245,255,0.2); }
+  .status-delivered::before { background: var(--cyan); }
+  .status-processing { background: rgba(123,47,255,0.1); color: var(--purple); border: 1px solid rgba(123,47,255,0.2); }
+  .status-processing::before { background: var(--purple); }
+
+  .admin-close {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--chrome); padding: 0.6rem 1.2rem;
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.15em;
+    cursor: none; border-radius: 2px; text-transform: uppercase; transition: all 0.2s;
+  }
+  .admin-close:hover { border-color: var(--pink); color: var(--pink); }
+
+  /* ========== WHATSAPP BUTTON ========== */
+  #whatsapp-btn {
+    position: fixed; bottom: 2.5rem; right: 2.5rem; z-index: 200;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; font-size: 1.5rem;
+    box-shadow: 0 8px 30px rgba(37,211,102,0.4);
+    transition: all 0.3s; border: none;
+    animation: pulse-wa 2.5s ease-in-out infinite;
+  }
+  #whatsapp-btn:hover { transform: scale(1.12); box-shadow: 0 12px 40px rgba(37,211,102,0.6); }
+
+  .wa-tooltip {
+    position: absolute; right: 70px; white-space: nowrap;
+    background: rgba(7,7,15,0.95); border: 1px solid var(--glass-border);
+    padding: 0.5rem 1rem; border-radius: 4px;
+    font-family: var(--font-tech); font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--chrome); text-transform: uppercase;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    transform: translateY(-50%); top: 50%;
+  }
+  #whatsapp-btn:hover .wa-tooltip { opacity: 1; }
+
+  /* ========== FOOTER ========== */
+  footer {
+    padding: 6rem 6rem 3rem;
+    border-top: 1px solid var(--glass-border);
+    position: relative; z-index: 2;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem;
+  }
+  .footer-brand-name {
+    font-family: var(--font-display); font-size: 3.5rem;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1; margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-size: 0.9rem; color: rgba(200,216,232,0.4); line-height: 1.7; max-width: 280px;
+  }
+  .footer-col-title {
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--chrome); margin-bottom: 1.5rem;
+  }
+  .footer-links { display: flex; flex-direction: column; gap: 0.8rem; }
+  .footer-links a {
+    font-size: 0.85rem; color: rgba(200,216,232,0.4);
+    text-decoration: none; transition: color 0.2s; cursor: none;
+  }
+  .footer-links a:hover { color: var(--cyan); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2rem; border-top: 1px solid var(--glass-border);
+    font-family: var(--font-tech); font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(200,216,232,0.3);
+  }
+  .footer-bottom a { color: var(--purple); text-decoration: none; cursor: none; }
+
+  /* ========== TOAST ========== */
+  #toast-container {
+    position: fixed; top: 6rem; right: 2rem; z-index: 800;
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .toast {
+    padding: 1rem 1.5rem;
+    background: rgba(7,7,15,0.98); border: 1px solid var(--glass-border);
+    border-left: 3px solid var(--purple);
+    border-radius: 4px; backdrop-filter: blur(20px);
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--chrome); text-transform: uppercase;
+    animation: slideInRight 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+    display: flex; align-items: center; gap: 0.8rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .toast.success { border-left-color: var(--cyan); }
+  .toast.error { border-left-color: var(--pink); }
+
+  /* ========== ANIMATIONS ========== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes pulse-wa {
+    0%, 100% { box-shadow: 0 8px 30px rgba(37,211,102,0.4); }
+    50% { box-shadow: 0 8px 50px rgba(37,211,102,0.7), 0 0 0 10px rgba(37,211,102,0.08); }
+  }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scanline {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100vh); }
+  }
+
+  /* Scanline effect */
+  .scanline {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(to right, transparent, rgba(0,245,255,0.08), transparent);
+    pointer-events: none; z-index: 50;
+    animation: scanline 8s linear infinite;
+  }
+
+  /* Glow grid background */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(123,47,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(123,47,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Password reset in admin */
+  .pwd-form { max-width: 400px; margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .admin-btn {
+    padding: 0.8rem 1.5rem;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    color: white; border: none; cursor: none;
+    font-family: var(--font-tech); font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; border-radius: 2px; transition: all 0.3s;
+    align-self: flex-start;
+  }
+  .admin-btn:hover { transform: translateY(-1px); box-shadow: var(--glow-purple); }
+
+  /* Admin product editor */
+  .product-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .product-edit-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 4px; padding: 1.5rem;
+  }
+  .product-edit-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+  }
+  .product-edit-name {
+    font-family: var(--font-display); font-size: 1.5rem; color: white;
+  }
+  .btn-danger {
+    background: none; border: 1px solid rgba(255,45,120,0.3);
+    color: var(--pink); padding: 0.4rem 0.8rem;
+    font-family: var(--font-tech); font-size: 0.55rem; letter-spacing: 0.1em;
+    cursor: none; border-radius: 2px; text-transform: uppercase; transition: all 0.2s;
+  }
+  .btn-danger:hover { background: rgba(255,45,120,0.1); }
+
+  /* Admin login */
+  #admin-login {
+    position: fixed; inset: 0; z-index: 800;
+    background: var(--black);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.3s;
+  }
+  #admin-login.hidden { opacity: 0; pointer-events: none; }
+
+  .login-box {
+    width: 400px; padding: 3rem;
+    background: var(--void); border: 1px solid var(--glass-border);
+    border-radius: 4px; box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(0,245,255,0.1);
+  }
+  .login-title {
+    font-family: var(--font-display); font-size: 2.5rem; color: white; margin-bottom: 0.5rem;
+  }
+  .login-sub {
+    font-family: var(--font-tech); font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--cyan); text-transform: uppercase; margin-bottom: 2rem;
+  }
+  .login-form { display: flex; flex-direction: column; gap: 1rem; }
+  .login-form input { margin: 0; }
+  .login-form button {
+    width: 100%; padding: 1rem;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    color: white; border: none; cursor: none;
+    font-family: var(--font-tech); font-size: 0.75rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border-radius: 2px; transition: all 0.3s; margin-top: 0.5rem;
+  }
+  .login-form button:hover { transform: translateY(-1px); box-shadow: var(--glow-purple); }
+  .login-error {
+    color: var(--pink); font-family: var(--font-tech); font-size: 0.65rem;
+    letter-spacing: 0.1em; text-align: center; display: none; margin-top: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient FX -->
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="toast-container"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">MAAN COLLECTION</a>
+  <ul class="nav-links">
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#features">Why Us</a></li>
+    <li><a href="#" onclick="openAdmin(event)">Admin</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="toggleCart()">
+      ⬡ CART
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ SS 2025 COLLECTION — AVAILABLE NOW</p>
+    <h1 class="hero-title">
+      MAAN<br>
+      <span>COLLEC<br>TION</span>
+    </h1>
+    <p class="hero-sub">Where cyberpunk aesthetic meets premium fabric. Wear the future. Define your era. No compromises.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+        <span>EXPLORE DROP →</span>
+      </button>
+      <button class="btn-ghost">VIEW LOOKBOOK</button>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    SCROLL
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee-track">
+    <span>✦</span> MAAN COLLECTION <span>✦</span> FREE DELIVERY ON PKR 3,000+ <span>✦</span> CYBERPUNK DRIP <span>✦</span> NEW DROP SS2025 <span>✦</span> EASYPAISA · JAZZCASH · COD <span>✦</span> MAAN COLLECTION <span>✦</span> FREE DELIVERY ON PKR 3,000+ <span>✦</span> CYBERPUNK DRIP <span>✦</span> NEW DROP SS2025 <span>✦</span> EASYPAISA · JAZZCASH · COD <span>✦</span>
+  </div>
+</div>
+
+<!-- ===== PRODUCTS ===== -->
+<section id="products">
+  <div class="section-tag">INVENTORY</div>
+  <h2 class="section-title">LATEST DROP</h2>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="features-grid">
+    <div class="feature-item reveal">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Express Delivery</div>
+      <div class="feature-desc">Nationwide shipping across Pakistan. Same-day dispatch for orders before 2PM.</div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Secure Payments</div>
+      <div class="feature-desc">Easypaisa, JazzCash, Card, or Cash on Delivery. Your preferred method.</div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon">↺</div>
+      <div class="feature-title">Easy Returns</div>
+      <div class="feature-desc">7-day hassle-free return policy. No questions asked if unworn.</div>
+    </div>
+    <div class="feature-item reveal">
+      <div class="feature-icon">💎</div>
+      <div class="feature-title">Premium Quality</div>
+      <div class="feature-desc">Each piece engineered with high-grade fabric for maximum durability.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">MAAN</div>
+      <div class="footer-brand-name" style="margin-top:-1.5rem">COLLECTION</div>
+      <p class="footer-tagline">The future of fashion for the generation that refuses to be ordinary. Est. 2025.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <div class="footer-links">
+        <a href="#">New Arrivals</a>
+        <a href="#">Hoodies</a>
+        <a href="#">T-Shirts</a>
+        <a href="#">Jackets</a>
+        <a href="#">Accessories</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Support</div>
+      <div class="footer-links">
+        <a href="#">Track Order</a>
+        <a href="#">Returns</a>
+        <a href="#">Size Guide</a>
+        <a href="#">Contact Us</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 MAAN COLLECTION — ALL RIGHTS RESERVED</span>
+    <span>DESIGNED FOR THE <a href="#">GEN-Z ERA</a></span>
+  </div>
+</footer>
+
+<!-- ===== CART DRAWER ===== -->
+<div id="cart-overlay" onclick="toggleCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <span class="cart-title">⬡ YOUR CART</span>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-container">
+    <div class="cart-empty" id="cart-empty">
+      <div class="cart-empty-icon">◈</div>
+      <span>YOUR CART IS EMPTY</span>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span>TOTAL</span>
+      <span class="cart-total-price" id="cart-total">PKR 0</span>
+    </div>
+    <button class="checkout-btn" onclick="openCheckout()">PROCEED TO CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- ===== CHECKOUT MODAL ===== -->
+<div id="checkout-modal">
+  <div class="modal-box" style="position:relative">
+    <button class="modal-close-btn" onclick="closeCheckout()">✕</button>
+    <div id="checkout-form-view">
+      <div class="modal-header">
+        <div class="modal-title">CHECKOUT</div>
+        <div class="modal-sub">No account needed — just fill your details</div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Delivery Information</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="f-name" placeholder="e.g. Ahmed Khan" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="f-phone" placeholder="03XX-XXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="f-city" placeholder="Faisalabad" />
+          </div>
+          <div class="form-group">
+            <label>Province</label>
+            <select id="f-province">
+              <option>Punjab</option><option>Sindh</option>
+              <option>KPK</option><option>Balochistan</option>
+              <option>AJK</option><option>Gilgit-Baltistan</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Street Address</label>
+            <input type="text" id="f-address" placeholder="House/Plot no., Street, Area" />
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Payment Method</div>
+        <div class="payment-methods" id="payment-methods">
+          <label class="payment-option active" onclick="selectPayment(this,'cod')">
+            <input type="radio" name="payment" checked />
+            <span class="payment-option-icon">💵</span>
+            <span class="payment-option-label">Cash on Delivery</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment(this,'easypaisa')">
+            <input type="radio" name="payment" />
+            <span class="payment-option-icon">📱</span>
+            <span class="payment-option-label">Easypaisa</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment(this,'jazzcash')">
+            <input type="radio" name="payment" />
+            <span class="payment-option-icon">🎵</span>
+            <span class="payment-option-label">JazzCash</span>
+          </label>
+          <label class="payment-option" onclick="selectPayment(this,'card')">
+            <input type="radio" name="payment" />
+            <span class="payment-option-icon">💳</span>
+            <span class="payment-option-label">Debit / Credit Card</span>
+          </label>
+        </div>
+        <div id="card-fields" style="display:none;margin-top:1rem">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Card Number</label>
+              <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="card-num" />
+            </div>
+            <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5" /></div>
+            <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="3" /></div>
+          </div>
+        </div>
+        <div id="wallet-fields" style="display:none;margin-top:1rem">
+          <div class="form-group">
+            <label>Wallet Number</label>
+            <input type="tel" placeholder="03XX-XXXXXXX" />
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Order Summary</div>
+        <div id="order-summary" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;color:rgba(200,216,232,0.6)"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--glass-border)">
+          <span style="font-family:var(--font-tech);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase">Order Total</span>
+          <span id="modal-total" style="font-family:var(--font-tech);color:var(--cyan);font-weight:700">PKR 0</span>
+        </div>
+      </div>
+      <button class="form-submit" onclick="placeOrder()">PLACE ORDER →</button>
+    </div>
+    <div class="order-success" id="order-success-view">
+      <div class="success-icon">✦</div>
+      <div class="success-title">ORDER PLACED!</div>
+      <p style="color:rgba(200,216,232,0.6);text-align:center;line-height:1.7">Your order has been received. Our team will contact you shortly for confirmation.</p>
+      <div class="success-code" id="success-order-id">ORDER #MC-000000</div>
+      <button class="btn-primary" onclick="closeCheckout()" style="margin-top:1rem"><span>CONTINUE SHOPPING</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN LOGIN ===== -->
+<div id="admin-login">
+  <div class="login-box">
+    <div class="login-title">ADMIN</div>
+    <div class="login-sub">Secure Panel Access</div>
+    <div class="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="admin-user" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()" />
+      </div>
+      <div class="login-error" id="login-error">Invalid credentials. Try again.</div>
+      <button onclick="doAdminLogin()">ACCESS PANEL →</button>
+      <button onclick="document.getElementById('admin-login').style.display='none';document.getElementById('admin-panel').classList.remove('open');" style="background:transparent;border:1px solid var(--glass-border);color:rgba(200,216,232,0.4)">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-panel">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-logo">
+        MAAN COLLECTION
+        <span>ADMIN DASHBOARD v1.0</span>
+      </div>
+      <nav class="admin-nav">
+        <div class="admin-nav-item active" onclick="showAdminTab('overview',this)">◈ Overview</div>
+        <div class="admin-nav-item" onclick="showAdminTab('products',this)">◫ Products</div>
+        <div class="admin-nav-item" onclick="showAdminTab('orders',this)">◎ Orders</div>
+        <div class="admin-nav-item" onclick="showAdminTab('settings',this)">⚙ Settings</div>
+      </nav>
+    </aside>
+    <main class="admin-main" id="admin-main-content">
+      <!-- Injected dynamically -->
+    </main>
+  </div>
+</div>
+
+<!-- ===== WHATSAPP ===== -->
+<button id="whatsapp-btn" onclick="window.open('https://wa.me/923001234567?text=Hi! I am interested in MAAN COLLECTION products.','_blank')">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  <span class="wa-tooltip">CHAT WITH US</span>
+</button>
+
+<!-- ===== THREE.JS HERO ===== -->
+<script>
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 5;
+
+  // Ambient light
+  scene.add(new THREE.AmbientLight(0x7b2fff, 0.5));
+  const pointLight1 = new THREE.PointLight(0x00f5ff, 2, 20);
+  pointLight1.position.set(3, 3, 3);
+  scene.add(pointLight1);
+  const pointLight2 = new THREE.PointLight(0xff2d78, 1.5, 20);
+  pointLight2.position.set(-3, -2, 2);
+  scene.add(pointLight2);
+
+  // Floating particles
+  const particleCount = 200;
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount * 3; i++) {
+    positions[i] = (Math.random() - 0.5) * 20;
+  }
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({
+    color: 0x7b2fff, size: 0.04, transparent: true, opacity: 0.6
+  });
+  scene.add(new THREE.Points(particleGeo, particleMat));
+
+  // Floating torus (clothing rack metaphor)
+  const torusGeo = new THREE.TorusGeometry(1.8, 0.015, 8, 120);
+  const torusMat = new THREE.MeshStandardMaterial({
+    color: 0x00f5ff, metalness: 1, roughness: 0.1, wireframe: false
+  });
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  torus.rotation.x = Math.PI / 3;
+  scene.add(torus);
+
+  // Chrome sphere
+  const sphereGeo = new THREE.SphereGeometry(0.6, 64, 64);
+  const sphereMat = new THREE.MeshStandardMaterial({
+    color: 0xc8d8e8, metalness: 1, roughness: 0.05
+  });
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  sphere.position.set(3, 0, -1);
+  scene.add(sphere);
+
+  // Small accent cubes
+  for (let i = 0; i < 8; i++) {
+    const geo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+    const mat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0x7b2fff : 0xff2d78,
+      metalness: 0.8, roughness: 0.2
+    });
+    const cube = new THREE.Mesh(geo, mat);
+    cube.position.set(
+      (Math.random() - 0.5) * 8,
+      (Math.random() - 0.5) * 5,
+      (Math.random() - 0.5) * 3
+    );
+    cube.userData.speed = 0.005 + Math.random() * 0.01;
+    cube.userData.offset = Math.random() * Math.PI * 2;
+    scene.add(cube);
+  }
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+    torus.rotation.z = t * 0.3;
+    torus.rotation.y = mouseX;
+    sphere.position.y = Math.sin(t * 0.7) * 0.3;
+    sphere.rotation.y = t * 0.5;
+    camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+    camera.position.y += (-mouseY * 1 - camera.position.y) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+<!-- ===== APP STATE & LOGIC ===== -->
+<script>
+// ──── DATA STORE ────
+const ADMIN_CREDENTIALS = { user: 'admin', pass: 'maan2025' };
+
+let adminCredentials = JSON.parse(localStorage.getItem('mc_admin_creds')) || { ...ADMIN_CREDENTIALS };
+
+let products = JSON.parse(localStorage.getItem('mc_products')) || [
+  { id: 1, name: 'VOID HOODIE', category: 'Hoodies', price: 3200, stock: 12, icon: '🥷', color: '#7b2fff', badge: 'new' },
+  { id: 2, name: 'NEON FLUX TEE', category: 'T-Shirts', price: 1800, stock: 25, icon: '⚡', color: '#00f5ff', badge: 'hot' },
+  { id: 3, name: 'CHROME JACKET', category: 'Jackets', price: 5500, stock: 6, icon: '🥼', color: '#ff2d78', badge: 'limited' },
+  { id: 4, name: 'CYBER SHORTS', category: 'Bottoms', price: 2200, stock: 18, icon: '🩳', color: '#7b2fff', badge: null },
+  { id: 5, name: 'GRID TRACKSUIT', category: 'Sets', price: 4800, stock: 9, icon: '🎽', color: '#00f5ff', badge: 'new' },
+  { id: 6, name: 'GHOST CARGO', category: 'Bottoms', price: 3500, stock: 14, icon: '👖', color: '#ff2d78', badge: null },
+];
+
+let cart = JSON.parse(localStorage.getItem('mc_cart')) || [];
+let orders = JSON.parse(localStorage.getItem('mc_orders')) || [];
+let selectedPayment = 'cod';
+
+function saveProducts() { localStorage.setItem('mc_products', JSON.stringify(products)); }
+function saveCart() { localStorage.setItem('mc_cart', JSON.stringify(cart)); }
+function saveOrders() { localStorage.setItem('mc_orders', JSON.stringify(orders)); }
+
+// ──── CUSTOM CURSOR ────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.addEventListener('mousedown', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(1.5)';
+});
+document.addEventListener('mouseup', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+});
+
+// ──── NAVBAR SCROLL ────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  revealOnScroll();
+});
+
+// ──── SCROLL REVEAL ────
+function revealOnScroll() {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 80) el.classList.add('visible');
+  });
+}
+revealOnScroll();
+
+// ──── TOAST ────
+function showToast(msg, type = 'default') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✦' : type === 'error' ? '✕' : '◈'}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ──── PRODUCTS RENDER ────
+function renderProducts() {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card reveal" data-id="${p.id}">
+      ${p.badge ? `<div class="badge badge-${p.badge}">${p.badge.toUpperCase()}</div>` : ''}
+      <div class="product-3d-canvas">
+        <div class="product-glow" style="background:${p.color};left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+        <div class="product-3d-icon">${p.icon}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-category">${p.category}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-footer">
+          <div class="product-price"><span class="currency">PKR</span>${p.price.toLocaleString()}</div>
+          <button class="add-to-cart" id="atc-${p.id}" onclick="addToCart(${p.id})">
+            ${p.stock > 0 ? '+ ADD' : 'SOLD OUT'}
+          </button>
+        </div>
+      </div>
+      <div class="product-overlay"></div>
+    </div>
+  `).join('');
+  setTimeout(revealOnScroll, 100);
+}
+renderProducts();
+
+// ──── CART LOGIC ────
+function addToCart(productId) {
+  const product = products.find(p => p.id === productId);
+  if (!product || product.stock === 0) return;
+  const existing = cart.find(i => i.id === productId);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ id: product.id, name: product.name, price: product.price, icon: product.icon, qty: 1 });
+  }
+  saveCart(); updateCartUI();
+  const btn = document.getElementById('atc-' + productId);
+  if (btn) {
+    btn.classList.add('added'); btn.textContent = '✓ ADDED';
+    setTimeout(() => { btn.classList.remove('added'); btn.textContent = '+ ADD'; }, 2000);
+  }
+  showToast(`${product.name} added to cart`, 'success');
+}
+
+function removeFromCart(idx) {
+  cart.splice(idx, 1);
+  saveCart(); updateCartUI(); renderCartItems();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cart-total').textContent = 'PKR ' + total.toLocaleString();
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cart-items-container');
+  const empty = document.getElementById('cart-empty');
+  if (cart.length === 0) {
+    empty.style.display = 'flex'; container.innerHTML = ''; container.appendChild(empty); return;
+  }
+  empty.style.display = 'none';
+  container.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${item.icon}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">PKR ${(item.price * item.qty).toLocaleString()} ${item.qty > 1 ? '× ' + item.qty : ''}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+updateCartUI();
+
+function toggleCart() {
+  document.getElementById('cart-drawer').classList.toggle('open');
+  document.getElementById('cart-overlay').classList.toggle('open');
+}
+
+// ──── CHECKOUT ────
+function openCheckout() {
+  if (cart.length === 0) { showToast('Your cart is empty!', 'error'); return; }
+  toggleCart();
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('order-summary').innerHTML = cart.map(i =>
+    `<div style="display:flex;justify-content:space-between"><span>${i.name} × ${i.qty}</span><span>PKR ${(i.price * i.qty).toLocaleString()}</span></div>`
+  ).join('');
+  document.getElementById('modal-total').textContent = 'PKR ' + total.toLocaleString();
+  document.getElementById('checkout-form-view').style.display = 'block';
+  document.getElementById('order-success-view').classList.remove('show');
+  document.getElementById('checkout-modal').classList.add('open');
+}
+function closeCheckout() {
+  document.getElementById('checkout-modal').classList.remove('open');
+}
+
+function selectPayment(el, method) {
+  selectedPayment = method;
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('card-fields').style.display = method === 'card' ? 'block' : 'none';
+  document.getElementById('wallet-fields').style.display = (method === 'easypaisa' || method === 'jazzcash') ? 'block' : 'none';
+}
+
+function placeOrder() {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  if (!name || !phone || !address || !city) {
+    showToast('Please fill all delivery fields', 'error'); return;
+  }
+  const orderId = 'MC-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  const order = {
+    id: orderId, name, phone, address,
+    city: city + ', ' + document.getElementById('f-province').value,
+    payment: selectedPayment,
+    items: [...cart],
+    total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+    status: 'pending',
+    date: new Date().toLocaleDateString('en-PK')
+  };
+  orders.push(order); saveOrders();
+  cart = []; saveCart(); updateCartUI();
+  document.getElementById('success-order-id').textContent = 'ORDER #' + orderId;
+  document.getElementById('checkout-form-view').style.display = 'none';
+  document.getElementById('order-success-view').classList.add('show');
+  showToast('Order #' + orderId + ' placed!', 'success');
+}
+
+// ──── ADMIN ────
+function openAdmin(e) {
+  e.preventDefault();
+  const loginEl = document.getElementById('admin-login');
+  loginEl.style.display = 'flex';
+  loginEl.classList.remove('hidden');
+  document.getElementById('admin-panel').classList.remove('open');
+}
+
+function doAdminLogin() {
+  const u = document.getElementById('admin-user').value.trim();
+  const p = document.getElementById('admin-pass').value;
+  if (u === adminCredentials.user && p === adminCredentials.pass) {
+    document.getElementById('admin-login').classList.add('hidden');
+    setTimeout(() => { document.getElementById('admin-login').style.display = 'none'; }, 400);
+    document.getElementById('admin-panel').classList.add('open');
+    showAdminTab('overview', document.querySelector('.admin-nav-item'));
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function showAdminTab(tab, el) {
+  document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const main = document.getElementById('admin-main-content');
+
+  if (tab === 'overview') {
+    const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+    main.innerHTML = `
+      <div class="admin-header">
+        <div class="admin-page-title">OVERVIEW</div>
+        <button class="admin-close" onclick="document.getElementById('admin-panel').classList.remove('open')">✕ CLOSE PANEL</button>
+      </div>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-value">${orders.length}</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">PKR ${totalRevenue.toLocaleString()}</div>
+          <div class="stat-label">Revenue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${products.length}</div>
+          <div class="stat-label">Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${orders.filter(o=>o.status==='pending').length}</div>
+          <div class="stat-label">Pending Orders</div>
+        </div>
+      </div>
+      <h3 style="font-family:var(--font-tech);font-size:0.7rem;letter-spacing:0.25em;color:rgba(200,216,232,0.4);text-transform:uppercase;margin-bottom:1rem">RECENT ORDERS</h3>
+      ${orders.length === 0 ? '<p style="color:rgba(200,216,232,0.3);font-size:0.85rem">No orders yet.</p>' :
+      `<table class="admin-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>City</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody>${orders.slice().reverse().slice(0,10).map(o => `
+          <tr>
+            <td style="font-family:var(--font-tech);color:var(--cyan)">#${o.id}</td>
+            <td>${o.name}</td>
+            <td>${o.city}</td>
+            <td style="font-family:var(--font-tech);color:var(--purple)">PKR ${o.total.toLocaleString()}</td>
+            <td style="text-transform:uppercase;font-size:0.8rem">${o.payment}</td>
+            <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`}
+    `;
+  } else if (tab === 'products') {
+    main.innerHTML = `
+      <div class="admin-header">
+        <div class="admin-page-title">PRODUCTS</div>
+        <button class="admin-close" onclick="document.getElementById('admin-panel').classList.remove('open')">✕ CLOSE</button>
+      </div>
+      <div class="product-edit-grid" id="admin-product-grid"></div>
+      <div style="margin-top:2rem;padding:1.5rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:4px">
+        <div style="font-family:var(--font-tech);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem">+ ADD NEW PRODUCT</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Product Name</label><input type="text" id="new-pname" placeholder="e.g. VOLT HOODIE" /></div>
+          <div class="form-group"><label>Category</label><input type="text" id="new-pcat" placeholder="e.g. Hoodies" /></div>
+          <div class="form-group"><label>Price (PKR)</label><input type="number" id="new-pprice" placeholder="3500" /></div>
+          <div class="form-group"><label>Stock</label><input type="number" id="new-pstock" placeholder="20" /></div>
+          <div class="form-group"><label>Icon (emoji)</label><input type="text" id="new-picon" placeholder="🧥" /></div>
+          <div class="form-group"><label>Badge</label><select id="new-pbadge"><option value="">None</option><option value="new">New</option><option value="hot">Hot</option><option value="limited">Limited</option></select></div>
+        </div>
+        <button class="admin-btn" style="margin-top:1rem" onclick="adminAddProduct()">ADD PRODUCT →</button>
+      </div>
+    `;
+    renderAdminProducts();
+  } else if (tab === 'orders') {
+    main.innerHTML = `
+      <div class="admin-header">
+        <div class="admin-page-title">ALL ORDERS</div>
+        <button class="admin-close" onclick="document.getElementById('admin-panel').classList.remove('open')">✕ CLOSE</button>
+      </div>
+      ${orders.length === 0 ? '<p style="color:rgba(200,216,232,0.3)">No orders placed yet.</p>' :
+      `<table class="admin-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>City</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody>${orders.slice().reverse().map((o,i) => `
+          <tr>
+            <td style="font-family:var(--font-tech);color:var(--cyan)">#${o.id}</td>
+            <td>${o.name}</td>
+            <td style="font-family:var(--font-tech);font-size:0.8rem">${o.phone}</td>
+            <td>${o.city}</td>
+            <td style="font-size:0.8rem">${o.items.map(i=>i.name+'×'+i.qty).join(', ')}</td>
+            <td style="font-family:var(--font-tech);color:var(--purple)">PKR ${o.total.toLocaleString()}</td>
+            <td style="text-transform:uppercase;font-size:0.75rem">${o.payment}</td>
+            <td>
+              <select onchange="updateOrderStatus(${orders.length-1-i},this.value)" style="padding:0.3rem;font-size:0.75rem;background:var(--void);color:var(--chrome);border:1px solid var(--glass-border)">
+                <option ${o.status==='pending'?'selected':''}>pending</option>
+                <option ${o.status==='processing'?'selected':''}>processing</option>
+                <option ${o.status==='delivered'?'selected':''}>delivered</option>
+              </select>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`}
+    `;
+  } else if (tab === 'settings') {
+    main.innerHTML = `
+      <div class="admin-header">
+        <div class="admin-page-title">SETTINGS</div>
+        <button class="admin-close" onclick="document.getElementById('admin-panel').classList.remove('open')">✕ CLOSE</button>
+      </div>
+      <div style="max-width:500px">
+        <h3 style="font-family:var(--font-tech);font-size:0.7rem;letter-spacing:0.25em;color:var(--cyan);text-transform:uppercase;margin-bottom:1.5rem;padding-bottom:0.8rem;border-bottom:1px solid rgba(0,245,255,0.2)">🔐 CHANGE ADMIN PASSWORD</h3>
+        <div class="pwd-form">
+          <div class="form-group"><label>Current Password</label><input type="password" id="pwd-current" placeholder="••••••••" /></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="pwd-new" placeholder="min 8 characters" /></div>
+          <div class="form-group"><label>Confirm New Password</label><input type="password" id="pwd-confirm" placeholder="repeat new password" /></div>
+          <button class="admin-btn" onclick="changeAdminPassword()">UPDATE PASSWORD →</button>
+        </div>
+        <div style="margin-top:3rem">
+          <h3 style="font-family:var(--font-tech);font-size:0.7rem;letter-spacing:0.25em;color:var(--purple);text-transform:uppercase;margin-bottom:1.5rem;padding-bottom:0.8rem;border-bottom:1px solid rgba(123,47,255,0.2)">⚠ DANGER ZONE</h3>
+          <button class="btn-danger" onclick="if(confirm('Clear ALL orders?')){orders=[];saveOrders();showToast('Orders cleared','success');showAdminTab('settings',null)}">CLEAR ALL ORDERS</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderAdminProducts() {
+  const grid = document.getElementById('admin-product-grid');
+  if (!grid) return;
+  grid.innerHTML = products.map((p, idx) => `
+    <div class="product-edit-card">
+      <div class="product-edit-header">
+        <div class="product-edit-name">${p.icon} ${p.name}</div>
+        <button class="btn-danger" onclick="adminDeleteProduct(${p.id})">DELETE</button>
+      </div>
+      <div class="form-grid" style="gap:0.8rem">
+        <div class="form-group">
+          <label>Price (PKR)</label>
+          <input type="number" value="${p.price}" onchange="adminUpdateProduct(${p.id},'price',this.value)" />
+        </div>
+        <div class="form-group">
+          <label>Stock</label>
+          <input type="number" value="${p.stock}" onchange="adminUpdateProduct(${p.id},'stock',this.value)" />
+        </div>
+      </div>
+      <div style="margin-top:0.8rem;font-family:var(--font-tech);font-size:0.6rem;letter-spacing:0.15em;color:rgba(200,216,232,0.3);text-transform:uppercase">${p.category} · ${p.badge || 'no badge'}</div>
+    </div>
+  `).join('');
+}
+
+function adminUpdateProduct(id, field, value) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  p[field] = field === 'price' || field === 'stock' ? parseInt(value) : value;
+  saveProducts(); renderProducts();
+  showToast(`${p.name} updated`, 'success');
+}
+
+function adminDeleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  products = products.filter(p => p.id !== id);
+  saveProducts(); renderProducts(); renderAdminProducts();
+  showToast('Product deleted');
+}
+
+function adminAddProduct() {
+  const name = document.getElementById('new-pname').value.trim();
+  const cat = document.getElementById('new-pcat').value.trim();
+  const price = parseInt(document.getElementById('new-pprice').value);
+  const stock = parseInt(document.getElementById('new-pstock').value);
+  const icon = document.getElementById('new-picon').value.trim() || '👕';
+  const badge = document.getElementById('new-pbadge').value || null;
+  if (!name || !cat || !price || !stock) { showToast('Fill all product fields', 'error'); return; }
+  const newId = Math.max(...products.map(p => p.id), 0) + 1;
+  const colors = ['#7b2fff', '#00f5ff', '#ff2d78'];
+  products.push({ id: newId, name: name.toUpperCase(), category: cat, price, stock, icon, color: colors[newId % 3], badge });
+  saveProducts(); renderProducts(); renderAdminProducts();
+  showToast(`${name} added!`, 'success');
+}
+
+function updateOrderStatus(idx, status) {
+  orders[idx].status = status;
+  saveOrders();
+  showToast('Order status updated', 'success');
+}
+
+function changeAdminPassword() {
+  const curr = document.getElementById('pwd-current').value;
+  const newPwd = document.getElementById('pwd-new').value;
+  const confirm = document.getElementById('pwd-confirm').value;
+  if (curr !== adminCredentials.pass) { showToast('Current password incorrect', 'error'); return; }
+  if (newPwd.length < 8) { showToast('Password must be 8+ characters', 'error'); return; }
+  if (newPwd !== confirm) { showToast('Passwords do not match', 'error'); return; }
+  adminCredentials.pass = newPwd;
+  localStorage.setItem('mc_admin_creds', JSON.stringify(adminCredentials));
+  showToast('Password updated successfully', 'success');
+  document.getElementById('pwd-current').value = '';
+  document.getElementById('pwd-new').value = '';
+  document.getElementById('pwd-confirm').value = '';
+}
+</script>
+</body>
+</html>
